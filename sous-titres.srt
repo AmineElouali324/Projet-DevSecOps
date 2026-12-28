@@ -1,0 +1,57 @@
+1
+00:00:02,000 --> 00:00:06,000
+docker ps : vérifie que SecTools (port 5000), GitLab (8080) et le Runner tournent.
+
+2
+00:00:06,000 --> 00:00:10,000
+curl localhost:5000 : affiche les endpoints de l'application cible SecTools.
+grep docker.sock : montre la socket Docker de l'hôte montée dans le lab initial.
+
+3
+00:00:10,000 --> 00:00:16,000
+curl /ping?host=8.8.8.8;id : exploite l'injection de commandes (exécution en root).
+
+4
+00:00:16,000 --> 00:00:24,000
+docker run -v /:/host alpine : évasion via la socket Docker et écriture d'une preuve sur la VM hôte.
+
+5
+00:00:24,000 --> 00:00:30,000
+gitleaks-report.json : 4 secrets exposés détectés dans l'historique Git.
+
+6
+00:00:30,000 --> 00:00:38,000
+trivy-depot.txt : 13 CVE HIGH dans requirements.txt et 2 erreurs de config Dockerfile.
+
+7
+00:00:38,000 --> 00:00:40,000
+trivy-image.txt : 3 131 vulnérabilités dans l'image vulnérable (dont 230 CRITICAL).
+
+8
+00:00:40,000 --> 00:00:44,000
+git checkout remediation : passage à la branche durcie.
+Dockerfile : image python:3.13-slim et utilisateur non-root (appuser).
+
+9
+00:00:44,000 --> 00:01:04,000
+git diff .gitlab-ci.yml : ajout de l'étape bloquante "securite" (shift-left).
+
+10
+00:01:04,000 --> 00:01:20,000
+Scanners bloquants (Gitleaks, Semgrep, Trivy) et build avec Kaniko sans socket Docker.
+
+11
+00:01:20,000 --> 00:01:26,000
+config.toml du Runner : privileged=false et uniquement /cache monté (socket retirée).
+
+12
+00:01:26,000 --> 00:01:36,000
+GitLab Variables : le jeton DEPLOY_TOKEN est maintenant masqué et protégé.
+
+13
+00:01:36,000 --> 00:01:44,000
+GitLab Jobs : les scanners, tests et build-image-kaniko passent au vert (#42).
+
+14
+00:01:44,000 --> 00:01:56,000
+Pipeline #42 validé — le rejeu de l'attaque (#43 : demo-evasion-socket) échoue immédiatement.
